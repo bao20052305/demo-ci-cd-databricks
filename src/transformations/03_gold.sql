@@ -25,3 +25,14 @@ LEFT JOIN fact_orders o
  AND o.status <> 'CANCELLED'
 WHERE c.__END_AT IS NULL
 GROUP BY c.customer_id, c.name, c.city;
+
+
+CREATE OR REFRESH MATERIALIZED VIEW gold_daily_revenue
+COMMENT 'Doanh thu theo ngày (không tính đơn CANCELLED)'
+AS SELECT
+  to_date(event_ts)          AS order_date,
+  count(*)                   AS total_orders,
+  coalesce(sum(amount), 0)   AS total_revenue
+FROM fact_orders
+WHERE status <> 'CANCELLED'
+GROUP BY to_date(event_ts);

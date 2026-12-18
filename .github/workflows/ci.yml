@@ -68,7 +68,7 @@ jobs:
       - name: Run integration scenarios (7 bước demo)
         env:
           PIPELINE_ID: ${{ steps.ids.outputs.pipeline_id }}
-          DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
           IT_CATALOG: demo_declarative_pipeline
           IT_SCHEMA: ecommerce_staging
         run: python tests/integration/run_scenarios.py
