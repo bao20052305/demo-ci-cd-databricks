@@ -1,0 +1,3 @@
+customer_id,name,email,city,operation,updated_at
+C002,Tran Thi Binh,binh.tran@gmail.com,Da Nang,UPDATE,2026-12-03 08:00:00
+C003,Le Van Cuong,cuong.le.new@gmail.com,Da Nang,UPDATE,2026-12-03 09:00:00

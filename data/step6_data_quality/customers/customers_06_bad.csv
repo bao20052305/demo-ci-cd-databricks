@@ -1,0 +1,4 @@
+customer_id,name,email,city,operation,updated_at
+C008,Bui Van Khoa,invalid-email,Ha Noi,INSERT,2026-12-06 08:00:00
+,No Id Person,noid@gmail.com,Ha Noi,INSERT,2026-12-06 08:10:00
+C009,Ngo Thi Lan,lan.ngo@gmail.com,Vinh,INSERT,2026-12-06 08:20:00

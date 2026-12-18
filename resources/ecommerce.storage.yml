@@ -1,0 +1,16 @@
+# Schema + Volume cho từng môi trường do bundle tự tạo
+# (ở target dev, tên schema/volume được tự thêm tiền tố dev_<user>_)
+resources:
+  schemas:
+    ecommerce:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: E-commerce SDP demo (${bundle.target})
+
+  volumes:
+    raw:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ecommerce.name}
+      name: raw
+      volume_type: MANAGED
+      comment: Landing zone - customers/ và orders/

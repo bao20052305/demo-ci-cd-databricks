@@ -1,0 +1,6 @@
+{"order_id": "O1001", "customer_id": "C001", "amount": 250000, "status": "PLACED", "operation": "INSERT", "event_ts": "2026-12-01T09:00:00"}
+{"order_id": "O1002", "customer_id": "C002", "amount": 1200000, "status": "PLACED", "operation": "INSERT", "event_ts": "2026-12-01T09:10:00"}
+{"order_id": "O1003", "customer_id": "C001", "amount": 80000, "status": "PLACED", "operation": "INSERT", "event_ts": "2026-12-01T09:20:00"}
+{"order_id": "O1004", "customer_id": "C003", "amount": 560000, "status": "PLACED", "operation": "INSERT", "event_ts": "2026-12-01T09:30:00"}
+{"order_id": "O1005", "customer_id": "C004", "amount": 300000, "status": "PLACED", "operation": "INSERT", "event_ts": "2026-12-01T09:40:00"}
+{"order_id": "O1006", "customer_id": "C002", "amount": 150000, "status": "PLACED", "operation": "INSERT", "event_ts": "2026-12-01T09:50:00"}

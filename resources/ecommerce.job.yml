@@ -1,0 +1,15 @@
+resources:
+  jobs:
+    ecommerce_daily:
+      name: ecommerce_daily_${bundle.target}
+      schedule:
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Asia/Ho_Chi_Minh
+      email_notifications:
+        on_failure:
+          - ${var.notify_email}
+      tasks:
+        - task_key: run_pipeline
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ecommerce_pipeline.id}
+            full_refresh: false

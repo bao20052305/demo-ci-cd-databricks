@@ -1,0 +1,74 @@
+# =====================================================================
+# CI: chạy trên mỗi Pull Request vào main
+#   1. validate bundle cho staging + prod, in "plan" của prod để reviewer xem
+#   2. deploy lên staging và chạy integration test 7 bước demo
+# =====================================================================
+name: CI - validate & integration test
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  validate:
+    name: Validate bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: databricks/setup-cli@main
+
+      - name: Validate staging
+        run: databricks bundle validate -t staging
+
+      - name: Validate prod
+        run: databricks bundle validate -t prod
+
+      - name: Plan prod (xem trước thay đổi sẽ áp lên production)
+        run: databricks bundle plan -t prod
+
+  integration-test:
+    name: Deploy staging + integration test
+    needs: validate
+    runs-on: ubuntu-latest
+    environment: staging
+    # Chỉ 1 lần chạy trên staging tại một thời điểm (các PR xếp hàng chờ nhau)
+    concurrency:
+      group: databricks-staging
+      cancel-in-progress: false
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: databricks/setup-cli@main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install test dependencies
+        run: pip install -r tests/integration/requirements.txt
+
+      - name: Deploy bundle to staging
+        run: databricks bundle deploy -t staging --auto-approve
+
+      - name: Get pipeline id
+        id: ids
+        run: |
+          PIPELINE_ID=$(databricks bundle summary -t staging -o json \
+            | jq -r '.resources.pipelines.ecommerce_pipeline.id')
+          echo "Pipeline id: $PIPELINE_ID"
+          echo "pipeline_id=$PIPELINE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Run integration scenarios (7 bước demo)
+        env:
+          PIPELINE_ID: ${{ steps.ids.outputs.pipeline_id }}
+          DATABRICKS_WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+          IT_CATALOG: demo_declarative_pipeline
+          IT_SCHEMA: ecommerce_staging
+        run: python tests/integration/run_scenarios.py

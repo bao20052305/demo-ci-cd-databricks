@@ -1,0 +1,65 @@
+# =====================================================================
+# Declarative Automation Bundle - E-Commerce SDP pipeline
+#   dev      : máy cá nhân, mỗi người có bản [dev <tên>] riêng
+#   staging  : CI chạy integration test trên mỗi Pull Request
+#   prod     : CD deploy khi merge vào main
+# Cả 3 target dùng chung 1 workspace + 1 catalog, tách nhau bằng SCHEMA.
+# =====================================================================
+bundle:
+  name: ecommerce_sdp
+
+include:
+  - resources/*.yml
+
+# Không đồng bộ dữ liệu test / CI lên workspace
+sync:
+  exclude:
+    - data/**
+    - tests/**
+    - .github/**
+
+variables:
+  catalog:
+    description: Catalog chứa schema của từng môi trường
+    default: demo_declarative_pipeline
+  schema:
+    description: Schema của môi trường
+    default: ecommerce
+  notify_email:
+    description: Email nhận thông báo khi job lỗi
+    default: bao20052305bao@gmail.com   # ← SỬA
+
+targets:
+  dev:
+    mode: development          # tiền tố [dev <user>], lịch chạy bị tạm dừng
+    default: true
+    workspace:
+      host: https://dbc-5143dda7-dc9e.cloud.databricks.com   # ← SỬA
+
+  staging:
+    mode: production
+    run_as:
+      user_name: bao20052305bao@gmail.com
+    workspace:
+      host: https://dbc-5143dda7-dc9e.cloud.databricks.com   # ← SỬA
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: ecommerce_staging
+    presets:
+      trigger_pause_status: PAUSED   # staging không chạy theo lịch, chỉ chạy khi CI gọi
+    permissions:
+      - group_name: users
+        level: CAN_VIEW
+
+  prod:
+    mode: production
+    run_as:
+      user_name: bao20052305bao@gmail.com
+    workspace:
+      host: https://dbc-5143dda7-dc9e.cloud.databricks.com   # ← SỬA
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      schema: ecommerce_prod
+    permissions:
+      - group_name: users
+        level: CAN_VIEW

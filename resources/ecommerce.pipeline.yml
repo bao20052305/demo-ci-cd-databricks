@@ -1,0 +1,15 @@
+resources:
+  pipelines:
+    ecommerce_pipeline:
+      name: ecommerce_pipeline_${bundle.target}
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.ecommerce.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      # Tham số dùng trong SQL: '${landing_path}/customers', '${landing_path}/orders'
+      configuration:
+        landing_path: /Volumes/${var.catalog}/${resources.schemas.ecommerce.name}/${resources.volumes.raw.name}
+      libraries:
+        - glob:
+            include: ../src/transformations/**
